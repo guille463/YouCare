@@ -171,6 +171,36 @@ public class Reserva {
         return new Reserva(cliente, cuidador, null, personaCuidada, fechaInicio, fechaFin, precioTotal);
     }
 
+    /**
+     * Crea una reserva con una empresa.
+     * 
+     * @param cliente        cliente de la reserva
+     * @param empresa        empresa de la reserva
+     * @param personaCuidada persona cuidada de la reserva
+     * @param fechaInicio    comienzo de la reserva
+     * @param fechaFin       fin de la reserva
+     * @param precioTotal    precio total de la reserva
+     * 
+     * @throws ValidacionException si falta algún dato, el periodo o el precio no
+     *                             son válidos, la persona cuidada no es del
+     *                             cliente o la empresa no está verificada
+     */
+    public static Reserva reservaEmpresa(Cliente cliente, Empresa empresa, PersonaCuidada personaCuidada,
+            Instant fechaInicio, Instant fechaFin, BigDecimal precioTotal) {
+        // Valida los datos
+        validarDatosReserva(cliente, personaCuidada, fechaInicio, fechaFin, precioTotal);
+        // Empresa no debe ser null
+        if (empresa == null) {
+            throw new ValidacionException("empresa", "La empresa es obligatoria");
+        }
+        // La empresa ha de estar verificada
+        if (empresa.getEstadoVerificacion() != EstadoVerificacion.VERIFICADO) {
+            throw new ValidacionException("empresa", "La empresa no está verificada");
+        }
+        // Crea la reserva
+        return new Reserva(cliente, null, empresa, personaCuidada, fechaInicio, fechaFin, precioTotal);
+    }
+
     // ============ MÉTODOS ============ //
     /**
      * Método para validar que los datos de la reserva cumplan con los requisitos
