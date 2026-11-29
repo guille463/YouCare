@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 import com.youcare.backend.config.Config;
+import com.youcare.backend.entity.enums.Rol;
+import com.youcare.backend.exception.ValidacionException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -69,4 +71,44 @@ public class Resenia {
     /** Fecha en la que se crea la reseña */
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private Instant fechaCreacion;
+
+    // ========== CONSTRUCTORES ===========
+
+    /**
+     * Requerido por JPA.
+     */
+    protected Resenia() {
+    }
+
+    /**
+     * @param autor      cliente que escribe la reseña
+     * @param receptor   cuidador o empresa reseñado
+     * @param puntuacion de 0 a 5, con un decimal como máximo (por ejemplo 2.5)
+     * @param comentario opinión opcional. En blanco se guarda como {@code null}
+     * 
+     * @throws ValidacionException si falta el autor o el receptor, el receptor no
+     *                             es un cuidador ni una empresa, o la puntuación
+     *                             o el comentario no son válidos
+     */
+    public Resenia(Cliente autor, Usuario receptor, BigDecimal puntuacion, String comentario) {
+        // Autor no debe ser null
+        if (autor == null) {
+            throw new ValidacionException("autor", "El autor es obligatorio");
+        }
+        // Receptor no debe ser null
+        if (receptor == null) {
+            throw new ValidacionException("receptor", "El receptor es obligatorio");
+        }
+        // Debe el receptor ser un cuidador o empresa
+        if (receptor.getRol() != Rol.CUIDADOR && receptor.getRol() != Rol.EMPRESA) {
+            throw new ValidacionException("receptor", "Solo se puede reseñar a un cuidador o a una empresa");
+        }
+        this.autor = autor;
+        this.receptor = receptor;
+        setPuntuacion(puntuacion);
+        setComentario(comentario);
+    }
+
+    // ============= GETTERS & SETTERS ================= //
+
 }
