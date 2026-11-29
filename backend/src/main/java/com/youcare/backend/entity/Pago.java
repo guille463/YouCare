@@ -197,7 +197,7 @@ public class Pago {
         }
         // Debe ser menor al limite indicado en config
         if (idReferenciaPago.strip().length() > Config.MAX_LONGITUD_REFERENCIA_PAGO) {
-            throw new ValidacionException("referenciaExterna",
+            throw new ValidacionException("idReferenciaPago",
                     "La referencia no puede superar " + Config.MAX_LONGITUD_REFERENCIA_PAGO + " caracteres");
         }
         this.idReferenciaPago = idReferenciaPago.strip();
