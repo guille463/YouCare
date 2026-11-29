@@ -116,4 +116,7 @@ public final class Config {
 
     // ========== RESERVA ========= //
     public static final int MAX_LONGITUD_NOTAS_RESERVA = 1000;
+    // ========== PAGO =========== //
+    public static final int MAX_LONGITUD_REFERENCIA_PAGO = 100;
+
 }
