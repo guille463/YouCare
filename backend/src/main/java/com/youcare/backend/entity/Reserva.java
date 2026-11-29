@@ -20,6 +20,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
 /**
@@ -202,6 +204,26 @@ public class Reserva {
     }
 
     // ============ MÉTODOS ============ //
+
+    /**
+     * Al crearse la reserva se genera la fecha de creación y la de actualización
+     */
+    @PrePersist
+    private void alCrear() {
+        Instant ahora = Instant.now();
+        this.fechaCreacion = ahora;
+        this.fechaActualizacion = ahora;
+    }
+
+    /**
+     * Se actualiza la fecha de actualización al actualizarse. Osea con cualquier
+     * cambio
+     */
+    @PreUpdate
+    private void alActualizar() {
+        this.fechaActualizacion = Instant.now();
+    }
+
     /**
      * Método para validar que los datos de la reserva cumplan con los requisitos
      * 
