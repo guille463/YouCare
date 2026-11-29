@@ -1,8 +1,7 @@
 package com.youcare.backend.entity.enums;
 
 /**
- * 
- * ENUM que indica los estados de una {@link#Reserva]
+ * ENUM que indica los estados de una Reserva
  * <p>
  * Flujo de la reserva: PENDIENTE -> CONFIRMADA -> EN_PROCESO -> COMPLETADA o
  * RECHAZADA. CANCELADA si se cancela antes de empezar el servicio
