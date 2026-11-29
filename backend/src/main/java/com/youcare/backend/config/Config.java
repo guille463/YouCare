@@ -119,4 +119,8 @@ public final class Config {
     // ========== PAGO =========== //
     public static final int MAX_LONGITUD_REFERENCIA_PAGO = 100;
 
+    // ========== RESEÑA ========= //
+    public static final double MAX_RESENIA = 0;
+    public static final double MIN_RESENIA = 5;
+    public static final int MAX_LONGITUD_RESENIA = 1000;
 }
