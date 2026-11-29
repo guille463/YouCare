@@ -5,6 +5,7 @@ import java.time.Instant;
 
 import com.youcare.backend.config.Config;
 import com.youcare.backend.entity.enums.EstadoPago;
+import com.youcare.backend.exception.ValidacionException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -66,4 +67,37 @@ public class Pago {
     /** Fecha de creación del pago */
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private Instant fechaCreacion;
+
+    // ========== CONSTRUCTORES ===========
+
+    /** Requerido por JPA */
+    protected Pago() {
+    }
+
+    /**
+     * Crea un pago pendiente.
+     *
+     * @param reserva  reserva que se paga
+     * @param importe  importe total cobrado al cliente (> 0)
+     * @param comision parte del importe que se queda YouCare (entre 0 y el importe)
+     * @throws ValidacionException si falta la reserva o los importes no son válidos
+     */
+    public Pago(Reserva reserva, BigDecimal importe, BigDecimal comision) {
+        // Reserva no debe ser null
+        if (reserva == null) {
+            throw new ValidacionException("reserva", "La reserva es obligatoria");
+        }
+        // importe no debe ser null. Ha de ser > a 0
+        if (importe == null || importe.signum() <= 0) {
+            throw new ValidacionException("importe", "El importe debe ser mayor que 0");
+        }
+        // La comisión no debe ser null y tampoco <= 0
+        if (comision == null || comision.signum() < 0 || comision.compareTo(importe) > 0) {
+            throw new ValidacionException("comision", "La comisión debe estar entre 0 y el importe");
+        }
+        this.reserva = reserva;
+        this.importe = importe;
+        this.comision = comision;
+        this.estado = EstadoPago.PENDIENTE;
+    }
 }
