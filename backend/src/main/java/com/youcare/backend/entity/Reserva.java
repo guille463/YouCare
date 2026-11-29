@@ -100,4 +100,35 @@ public class Reserva {
     @Column(name = "fecha_actualizacion", nullable = false)
     private Instant fechaActualizacion;
 
+    // ========== CONSTRUCTORES ===========
+
+    /** Constructor sin argumentos requerido por JPA. No usar de forma directa. */
+    protected Reserva() {
+    }
+
+    // quitar PersonaCuidada se si aplica el estilo glovo
+    /**
+     * Constructor ppara reserva. No se usa de forma directa, dependera de si hay
+     * cuidador o empresa.
+     * 
+     * @param cliente        cliente de la reserva
+     * @param cuidador       cuidador de la reserva (si lo hay)
+     * @param empresa        empresa de la reserva (si lo hay)
+     * @param personaCuidada persona que se va a cuidar
+     * @param fechaInicio    fecha de inicio de la reserva
+     * @param fechaFin       finalización de la reserva
+     * @param precioTotal    coste final de la reserva
+     */
+    private Reserva(Cliente cliente, Cuidador cuidador, Empresa empresa, PersonaCuidada personaCuidada,
+            Instant fechaInicio, Instant fechaFin, BigDecimal precioTotal) {
+        this.cliente = cliente;
+        this.cuidador = cuidador;
+        this.empresa = empresa;
+        this.personaCuidada = personaCuidada;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.precioTotal = precioTotal;
+        this.estado = EstadoReserva.PENDIENTE;
+    }
+
 }
