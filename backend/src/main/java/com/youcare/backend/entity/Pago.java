@@ -17,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 /**
@@ -99,5 +100,61 @@ public class Pago {
         this.importe = importe;
         this.comision = comision;
         this.estado = EstadoPago.PENDIENTE;
+    }
+
+    // =========== GETTERS & SETTERS =========== //
+
+    public Long getId() {
+        return id;
+    }
+
+    public Reserva getReserva() {
+        return reserva;
+    }
+
+    public BigDecimal getImporte() {
+        return importe;
+    }
+
+    public BigDecimal getComision() {
+        return comision;
+    }
+
+    public EstadoPago getEstado() {
+        return estado;
+    }
+
+    /**
+     * 
+     * @return referencia de la pasarela, o {@code null} si aún no se ha completado
+     */
+    public String getIdReferenciaPago() {
+        return idReferenciaPago;
+    }
+
+    /**
+     * 
+     * @return fecha de confirmación (confirmación), o {@code null} si aún no se ha
+     *         completado
+     */
+    public Instant getFechaPago() {
+        return fechaPago;
+    }
+
+    /**
+     * 
+     * @return fecha en la que se creo el pago
+     */
+    public Instant getFechaCreacion() {
+        return fechaCreacion;
+    }
+
+    // =========== MÉTODOS =========== //
+    /**
+     * Se adjudica una fecha de creación al crearse el pago
+     */
+    @PrePersist
+    private void alCrear() {
+        this.fechaCreacion = Instant.now();
     }
 }
