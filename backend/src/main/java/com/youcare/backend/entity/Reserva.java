@@ -406,7 +406,7 @@ public class Reserva {
 
     /**
      * 
-     * Empieza el servicio. {@code CONFIRMADA} -> {@code EN_CURSO}.
+     * Empieza el servicio. {@code CONFIRMADA} -> {@code EN_PROCESO}.
      */
     public void iniciar() {
         cambiarEstado(EstadoReserva.EN_PROCESO, EstadoReserva.CONFIRMADA);
@@ -414,7 +414,7 @@ public class Reserva {
 
     /**
      * 
-     * Termina el servicio. {@code EN_CURSO} -> {@code COMPLETADA}.
+     * Termina el servicio. {@code EN_PROCESO} -> {@code COMPLETADA}.
      */
     public void completar() {
         cambiarEstado(EstadoReserva.COMPLETADA, EstadoReserva.EN_PROCESO);
