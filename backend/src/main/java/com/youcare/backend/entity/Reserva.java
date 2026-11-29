@@ -203,6 +203,86 @@ public class Reserva {
         return new Reserva(cliente, null, empresa, personaCuidada, fechaInicio, fechaFin, precioTotal);
     }
 
+    // ========== GETTERS & SETTERS ========= //
+
+    public Long getId() {
+        return id;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    /**
+     * 
+     * @return Devuelve el cuidador. Null si no hay y es una empresa
+     */
+    public Cuidador getCuidador() {
+        return cuidador;
+    }
+
+    /**
+     * 
+     * @return Devuelve la empresa. Null si no hay y es un cuidador
+     */
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public PersonaCuidada getPersonaCuidada() {
+        return personaCuidada;
+    }
+
+    public Instant getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public Instant getFechaFin() {
+        return fechaFin;
+    }
+
+    public EstadoReserva getEstado() {
+        return estado;
+    }
+
+    public BigDecimal getPrecioTotal() {
+        return precioTotal;
+    }
+
+    /**
+     * 
+     * @return puede devolver null si no hay notas o indicaciones en la reserva
+     */
+    public String getNotas() {
+        return notas;
+    }
+
+    /**
+     * @param notas indicaciones para el cuidador/empresa. En blanco se guarda como
+     *              {@code null}
+     * @throws ValidacionException si supera
+     *                             {@link Config#MAX_LONGITUD_NOTAS_RESERVA}
+     */
+    public void setNotas(String notas) {
+        if (notas == null || notas.isBlank()) {
+            this.notas = null;
+            return;
+        }
+        if (notas.strip().length() > Config.MAX_LONGITUD_NOTAS_RESERVA) {
+            throw new ValidacionException("notas",
+                    "Las notas no pueden superar " + Config.MAX_LONGITUD_NOTAS_RESERVA + " caracteres");
+        }
+        this.notas = notas.strip();
+    }
+
+    public Instant getFechaCreacion() {
+        return fechaCreacion;
+    }
+
+    public Instant getFechaActualizacion() {
+        return fechaActualizacion;
+    }
+
     // ============ MÉTODOS ============ //
 
     /**
