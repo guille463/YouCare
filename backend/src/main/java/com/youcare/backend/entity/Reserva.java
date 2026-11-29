@@ -2,9 +2,13 @@ package com.youcare.backend.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Objects;
 
 import com.youcare.backend.config.Config;
+import com.youcare.backend.entity.enums.EstadoEnEmpresa;
 import com.youcare.backend.entity.enums.EstadoReserva;
+import com.youcare.backend.entity.enums.EstadoVerificacion;
+import com.youcare.backend.exception.ValidacionException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -131,4 +135,85 @@ public class Reserva {
         this.estado = EstadoReserva.PENDIENTE;
     }
 
+    /**
+     * Crea una reserva con un cuidador.
+     *
+     * @param cliente        cliente de la reserva
+     * @param cuidador       cuidador de la reserva
+     * @param personaCuidada persona cuidada de la reserva
+     * @param fechaInicio    comienzo de la reserva
+     * @param fechaFin       fin de la reserva
+     * @param precioTotal    precio total de la reserva
+     * 
+     * @throws ValidacionException si falta algún dato, el periodo o el precio no
+     *                             son válidos, la persona cuidada no es del
+     *                             cliente, el cuidador no está verificado o
+     *                             trabaja activo en una empresa
+     */
+    public static Reserva reservaCuidador(Cliente cliente, Cuidador cuidador, PersonaCuidada personaCuidada,
+            Instant fechaInicio, Instant fechaFin, BigDecimal precioTotal) {
+        // Valida que los datos sean correctos
+        validarDatosReserva(cliente, personaCuidada, fechaInicio, fechaFin, precioTotal);
+        // Comprueba que el cuidador no sea null
+        if (cuidador == null) {
+            throw new ValidacionException("cuidador", "El cuidador es obligatorio");
+        }
+        // El cuidador no debe estar en una empresa
+        if (cuidador.getEmpresa() != null && cuidador.getEstadoEnEmpresa() == EstadoEnEmpresa.ACTIVO) {
+            throw new ValidacionException("cuidador",
+                    "El cuidador trabaja para una empresa: hay que reservar a través de la empresa");
+        }
+        // El cuidador no está verificado
+        if (cuidador.getEstadoVerificacion() != EstadoVerificacion.VERIFICADO) {
+            throw new ValidacionException("cuidador", "El cuidador no está verificado");
+        }
+        // Se crea la reserva
+        return new Reserva(cliente, cuidador, null, personaCuidada, fechaInicio, fechaFin, precioTotal);
+    }
+
+    // ============ MÉTODOS ============ //
+    /**
+     * Método para validar que los datos de la reserva cumplan con los requisitos
+     * 
+     * @param cliente        cliente de la reserva
+     * @param personaCuidada persona cuidada de la reserva
+     * @param fechaInicio    comienzo de la reserva
+     * @param fechaFin       fin de la reserva
+     * @param precioTotal    precio total de la reserva
+     */
+    private static void validarDatosReserva(Cliente cliente, PersonaCuidada personaCuidada, Instant fechaInicio,
+            Instant fechaFin, BigDecimal precioTotal) {
+
+        // CLIENTE Y PERSONA CUIDADA (quitar si lo hacemos modo glovo) NO DEBEN SER NULL
+        if (cliente == null) {
+            throw new ValidacionException("cliente", "El cliente es obligatorio");
+        }
+        if (personaCuidada == null) {
+            throw new ValidacionException("personaCuidada", "La persona cuidada es obligatoria");
+        }
+
+        // COMPARA QUE LA PERSONA CUIDADA TENGA UN CLIENTE ASOCIADO Y ESTE COINCIDA CON
+        // EL CLIENTE
+        Cliente responsable = personaCuidada.getCliente();
+        if (responsable == null || cliente.getId() == null
+                || !Objects.equals(cliente.getId(), responsable.getId())) {
+            throw new ValidacionException("personaCuidada", "La persona cuidada no pertenece al cliente");
+        }
+        // LAS FECHAS DE INICIO Y FIN NO DEBEN SER NULL
+        if (fechaInicio == null || fechaFin == null) {
+            throw new ValidacionException("fechaInicio", "Las fechas de inicio y fin son obligatorias");
+        }
+        // COMPRUEBA QUE LAS HORAS SEAN COHERENTES
+        if (fechaInicio.isBefore(Instant.now())) {
+            throw new ValidacionException("fechaInicio", "La fecha de inicio no puede estar en el pasado");
+        }
+        if (!fechaFin.isAfter(fechaInicio)) {
+            throw new ValidacionException("fechaFin", "La fecha de fin debe ser posterior a la de inicio");
+        }
+
+        // COMPRUEBA QUE EL PRECIO TOTAL NO SEA NEGATIVO
+        if (precioTotal == null || precioTotal.signum() < 0) {
+            throw new ValidacionException("precioTotal", "El precio total no puede ser negativo");
+        }
+    }
 }
