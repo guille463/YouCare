@@ -157,4 +157,71 @@ public class Pago {
     private void alCrear() {
         this.fechaCreacion = Instant.now();
     }
+
+    /** @return lo que recibe el proveedor: el importe menos la comisión */
+    public BigDecimal getImporteProveedor() {
+        // Al ser bigdecimal no se pued restar importe - comision. Se hace por medio de
+        // substract() que hace eso mismo pero par alos bigdecimal
+        return importe.subtract(comision);
+    }
+
+    /**
+     * Valida el estado del pago si se quiere pasar al nuevo. Comprueba pues que no
+     * se pueda pasara de un estado a otro que no corresponde
+     * 
+     * @param nuevo     nuevo estado al que se pretende cambiar
+     * @param requerido estado necesario para poder pasar al nuevo
+     * 
+     * @throws ValidacioException lanza excepción si el estado no puede pasar al
+     *                            nuevo
+     */
+    private void validarEstado(EstadoPago nuevo, EstadoPago requerido) {
+        if (estado != requerido) {
+            throw new ValidacionException("estado",
+                    "No se puede pasar un pago de " + estado + " a " + nuevo);
+        }
+    }
+
+    /**
+     * La pasarela confirma el pago y pasa de {@code PENDIENTE} a
+     * {@code COMPLETADO}.
+     *
+     * @param idReferenciaPago identificador de la operación en la pasarela
+     * @throws ValidacionException si no está pendiente o la referencia no es válida
+     */
+    public void completar(String idReferenciaPago) {
+        validarEstado(EstadoPago.COMPLETADO, EstadoPago.PENDIENTE);
+        // No debe ser null ni estar vacía
+        if (idReferenciaPago == null || idReferenciaPago.isBlank()) {
+            throw new ValidacionException("idReferenciaPago", "La referencia de la pasarela es obligatoria");
+        }
+        // Debe ser menor al limite indicado en config
+        if (idReferenciaPago.strip().length() > Config.MAX_LONGITUD_REFERENCIA_PAGO) {
+            throw new ValidacionException("referenciaExterna",
+                    "La referencia no puede superar " + Config.MAX_LONGITUD_REFERENCIA_PAGO + " caracteres");
+        }
+        this.idReferenciaPago = idReferenciaPago.strip();
+        this.fechaPago = Instant.now(); // Confirmación del pago
+        this.estado = EstadoPago.COMPLETADO;
+    }
+
+    /**
+     * 
+     * La pasarela lo rechaza. Pasa de {@code PENDIENTE} a {@code FALLIDO}.
+     */
+    public void marcarComoFallido() {
+        validarEstado(EstadoPago.FALLIDO, EstadoPago.PENDIENTE);
+        this.estado = EstadoPago.FALLIDO;
+    }
+
+    /**
+     * 
+     * Se devuelve el dinero al cliente. Pasa de {@code COMPLETADO} a
+     * {@code REEMBOLSADO}.
+     */
+    public void reembolsar() {
+        validarEstado(EstadoPago.REEMBOLSADO, EstadoPago.COMPLETADO);
+        this.estado = EstadoPago.REEMBOLSADO;
+    }
+
 }
