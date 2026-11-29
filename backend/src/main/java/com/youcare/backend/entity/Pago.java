@@ -172,8 +172,8 @@ public class Pago {
      * @param nuevo     nuevo estado al que se pretende cambiar
      * @param requerido estado necesario para poder pasar al nuevo
      * 
-     * @throws ValidacioException lanza excepción si el estado no puede pasar al
-     *                            nuevo
+     * @throws ValidacinoException lanza excepción si el estado no puede pasar al
+     *                             nuevo
      */
     private void validarEstado(EstadoPago nuevo, EstadoPago requerido) {
         if (estado != requerido) {
