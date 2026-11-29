@@ -113,4 +113,7 @@ public final class Config {
     public static final int LONGITUD_HASH_TOKEN = 64;
     public static final int DIAS_VALIDEZ_REFRESH_TOKEN = 7;
     public static final int MAX_LONGITUD_TIPO_EMAIL_TOKEN = 20;
+
+    // ========== RESERVA ========= //
+    public static final int MAX_LONGITUD_NOTAS_RESERVA = 1000;
 }
