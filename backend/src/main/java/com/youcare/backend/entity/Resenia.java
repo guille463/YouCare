@@ -1,6 +1,7 @@
 package com.youcare.backend.entity;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 
 import com.youcare.backend.config.Config;
@@ -110,5 +111,79 @@ public class Resenia {
     }
 
     // ============= GETTERS & SETTERS ================= //
+    public Long getId() {
+        return id;
+    }
 
+    public Cliente getAutor() {
+        return autor;
+    }
+
+    /** @return el cuidador o la empresa reseñado */
+    public Usuario getReceptor() {
+        return receptor;
+    }
+
+    /**
+     * @return puntuación de 0 a 5, siempre con un decimal
+     */
+    public BigDecimal getPuntuacion() {
+        return puntuacion;
+    }
+
+    /**
+     * @param puntuacion de 0 a 5, con un decimal como máximo
+     * @throws ValidacionException si es {@code null}, está fuera de rango o tiene
+     *                             más de un decimal
+     */
+    public void setPuntuacion(BigDecimal puntuacion) {
+        // Puntuación no debe ser null
+        if (puntuacion == null) {
+            throw new ValidacionException("puntuacion", "La puntuación es obligatoria");
+        }
+        // La puntuación ha de ser >= 0
+        if (puntuacion.compareTo(BigDecimal.valueOf(Config.MIN_RESENIA)) < 0
+                || puntuacion.compareTo(BigDecimal.valueOf(Config.MAX_RESENIA)) > 0) {
+            throw new ValidacionException("puntuacion", "La puntuación debe estar entre "
+                    + Config.MIN_RESENIA + " y " + Config.MAX_RESENIA);
+        }
+        // stripTrailingZeros para que 2.50 cuente como un decimal y no como dos
+        if (puntuacion.stripTrailingZeros().scale() > Config.MAX_DECIMALES_RESENIA) {
+            throw new ValidacionException("puntuacion",
+                    "La puntuación admite como máximo " + Config.MAX_DECIMALES_RESENIA + " decimal");
+        }
+        // Establece que la puntuacion solo tenga 1 decimal
+        this.puntuacion = puntuacion.setScale(Config.MAX_DECIMALES_RESENIA, RoundingMode.UNNECESSARY);
+    }
+
+    /**
+     * 
+     * @return opinión del cliente, o {@code null} si no ha escrito ninguna
+     */
+    public String getComentario() {
+        return comentario;
+    }
+
+    /**
+     * @param comentario opinión opcional. En blanco se guarda como {@code null}
+     * @throws ValidacionException si supera
+     *                             {@link Config#MAX_LONGITUD_COMENTARIO_RESENIA}
+     */
+    public void setComentario(String comentario) {
+        // Si el comentario es null o vacío lo pone como null
+        if (comentario == null || comentario.isBlank()) {
+            this.comentario = null;
+            return;
+        }
+        // El comentario no debe superar el maximo de longitud
+        if (comentario.strip().length() > Config.MAX_LONGITUD_COMENTARIO_RESENIA) {
+            throw new ValidacionException("comentario", "El comentario no puede superar "
+                    + Config.MAX_LONGITUD_COMENTARIO_RESENIA + " caracteres");
+        }
+        this.comentario = comentario.strip();
+    }
+
+    public Instant getFechaCreacion() {
+        return fechaCreacion;
+    }
 }
