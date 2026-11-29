@@ -348,4 +348,84 @@ public class Reserva {
             throw new ValidacionException("precioTotal", "El precio total no puede ser negativo");
         }
     }
+
+    /**
+     * 
+     * @return el cuidador o la empresa
+     */
+    public Usuario getProveedor() {
+        return cuidador != null ? cuidador : empresa;
+    }
+
+    /**
+     *
+     * @return {@code true} si el usuario es el cliente o el proveedor
+     */
+    public boolean esParticipante(Usuario usuario) {
+        // Porque jpa a veces devuelve poxys y no el objeto - comparo por id
+        if (usuario == null || usuario.getId() == null) {
+            return false;
+        }
+        return usuario.getId().equals(cliente.getId())
+                || usuario.getId().equals(getProveedor().getId());
+    }
+
+    /**
+     * Método para cambiar el estado de una reserva
+     * 
+     * @param nuevo      estado al que se quiere poner la reserva
+     * @param permitidos estados que puede tener la reserva si quiere pasar al
+     *                   estado indicado en nuevo
+     */
+    private void cambiarEstado(EstadoReserva nuevo, EstadoReserva... permitidos) {
+        for (EstadoReserva permitido : permitidos) {
+            if (estado == permitido) {
+                this.estado = nuevo;
+                return;
+            }
+        }
+        throw new ValidacionException("estado",
+                "No se puede pasar una reserva de " + estado + " a " + nuevo);
+    }
+
+    /**
+     * 
+     * El proveedor acepta la reserva. {@code PENDIENTE} -> {@code CONFIRMADA}.
+     */
+    public void confirmar() {
+        cambiarEstado(EstadoReserva.CONFIRMADA, EstadoReserva.PENDIENTE);
+    }
+
+    /**
+     * 
+     * El proveedor la rechaza. {@code PENDIENTE} -> {@code RECHAZADA}.
+     */
+    public void rechazar() {
+        cambiarEstado(EstadoReserva.RECHAZADA, EstadoReserva.PENDIENTE);
+    }
+
+    /**
+     * 
+     * Empieza el servicio. {@code CONFIRMADA} -> {@code EN_CURSO}.
+     */
+    public void iniciar() {
+        cambiarEstado(EstadoReserva.EN_PROCESO, EstadoReserva.CONFIRMADA);
+    }
+
+    /**
+     * 
+     * Termina el servicio. {@code EN_CURSO} -> {@code COMPLETADA}.
+     */
+    public void completar() {
+        cambiarEstado(EstadoReserva.COMPLETADA, EstadoReserva.EN_PROCESO);
+    }
+
+    /**
+     * 
+     * Cancela la reserva. Solo se puede antes de que empiece el servicio.
+     */
+    public void cancelar() {
+        cambiarEstado(EstadoReserva.CANCELADA, EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA);
+    }
+
 }
