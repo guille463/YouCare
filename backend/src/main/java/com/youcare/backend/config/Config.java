@@ -113,4 +113,15 @@ public final class Config {
     public static final int LONGITUD_HASH_TOKEN = 64;
     public static final int DIAS_VALIDEZ_REFRESH_TOKEN = 7;
     public static final int MAX_LONGITUD_TIPO_EMAIL_TOKEN = 20;
+
+    // ========== RESERVA ========= //
+    public static final int MAX_LONGITUD_NOTAS_RESERVA = 1000;
+    // ========== PAGO =========== //
+    public static final int MAX_LONGITUD_REFERENCIA_PAGO = 100;
+
+    // ========== RESEÑA ========= //
+    public static final int MAX_RESENIA = 5;
+    public static final int MIN_RESENIA = 0;
+    public static final int MAX_DECIMALES_RESENIA = 1;
+    public static final int MAX_LONGITUD_COMENTARIO_RESENIA = 1000;
 }
