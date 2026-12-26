@@ -251,4 +251,5 @@ Una versión por fase de la hoja de ruta:
 - **26/11:** Chat y lo necesario para las sesiones y los correos.
 - **29/11:** Reservas, los pagos y las reseñas.
 - **30/11:** Pull Request a `develop` y ordenación de las migraciones.
-- **22/12:** Actualizo readme, se añade migración para pago único, se crean los repository.
+- **22/12:** Se actualiza readme, se añade migración para pago único, se crean los repository.
+- **26/12:** Se agrego test de entidades restante y de repositorys.
